@@ -1,0 +1,130 @@
+.projectDetail {
+  height: 100%;
+  overflow-y: auto;
+  box-sizing: border-box;
+  animation: detailReveal 0.35s ease forwards;
+
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes detailReveal {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.backBtn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  color: #1e1e1e;
+
+  span {
+    margin-top: 1px;
+  }
+}
+
+.hero {
+  width: 100%;
+  height: 300px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+
+.heroImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.body {
+  padding: 32px 40px 60px;
+  box-sizing: border-box;
+  max-width: 720px;
+}
+
+.metaRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+.typeBadge {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #2C80CF;
+  background: rgba(44, 128, 207, 0.1);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.year {
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  color: #797979;
+}
+
+.title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-size: 32px;
+  color: #1e1e1e;
+  margin: 0 0 16px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.tag {
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  color: #1e1e1e;
+  background: #F5F5F5;
+  border: 1px solid #E0D8CC;
+  padding: 5px 12px;
+  border-radius: 20px;
+}
+
+.fullDesc {
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #1e1e1e;
+  margin: 0 0 24px;
+}
+
+.linkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: #ffffff;
+  background: #2C80CF;
+  padding: 10px 20px;
+  border-radius: 24px;
+  text-decoration: none;
+}

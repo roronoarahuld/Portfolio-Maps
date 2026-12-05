@@ -1,8 +1,17 @@
 import styles from './Offcanvas.module.scss';
 
-const Offcanvas = ({ isOpen, children }) => {
+interface OffcanvasProps {
+  isOpen: boolean;
+  width?: string;
+  children: React.ReactNode;
+}
+
+const Offcanvas = ({ isOpen, width, children }: OffcanvasProps) => {
   return (
-    <div className={`${styles.offcanvas} ${isOpen ? styles.open : ''}`}>
+    <div
+      className={`${styles.offcanvas} ${isOpen ? styles.open : ''}`}
+      style={width ? { width } : undefined}
+    >
       {children}
     </div>
   );

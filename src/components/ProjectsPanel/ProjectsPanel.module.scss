@@ -1,0 +1,144 @@
+.projectsPanel {
+  height: 100%;
+  overflow-y: auto;
+  padding: 104px 40px 40px;
+  box-sizing: border-box;
+
+  // hide scrollbar, keep scroll — matches Offcanvas convention
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.title {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-size: 32px;
+  color: #1e1e1e;
+  margin: 0;
+}
+
+.titleHindi {
+  font-family: 'Poppins', sans-serif;
+  font-size: 16px;
+  color: #797979;
+}
+
+// ── Slider ─────────────────────────────────────────────────────────────────
+.sliderRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sliderTrack {
+  flex: 1;
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 4px;
+
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.navBtn {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #E0D8CC;
+  background: #ffffff;
+  color: #1e1e1e;
+  font-size: 20px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: #F5F5F5;
+  }
+
+  // Touch devices get native scroll — arrows are a desktop convenience
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+// ── Card ───────────────────────────────────────────────────────────────────
+.card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 260px;
+  height: 420px;
+  border-radius: 20px;
+  border: none;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+  background: #1e1e1e; // fallback while image loads
+  scroll-snap-align: start;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (max-width: 640px) {
+    width: 72vw;
+    height: 380px;
+  }
+}
+
+.cardImage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cardOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.25) 45%,
+    rgba(0, 0, 0, 0) 65%
+  );
+}
+
+.cardTitle {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.3;
+  color: #ffffff;
+  margin: 0;
+}

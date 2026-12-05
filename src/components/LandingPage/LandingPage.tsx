@@ -7,6 +7,7 @@ import Offcanvas          from '../Offcanvas/Offcanvas';
 import AboutPanel         from '../Aboutpanel/Aboutpanel';
 import WorkPanel          from '../WorkPanel/WorkPanel';
 import WorkDetailCard     from '../WorkDetailCard/WorkDetailCard';
+import ProjectsPanel      from '../ProjectsPanel/ProjectsPanel';
 import { WORK_DATA }      from '../../data/workData.js';
 
 import searchIconSrc  from '../../assets/search.svg';
@@ -251,6 +252,11 @@ const LandingPage = () => {
           selectedWork={selectedWork}
           onSelectWork={handleWorkSelect}
         />
+      </Offcanvas>
+
+      {/* ── Offcanvas: Projects ── */}
+      <Offcanvas isOpen={activeMenu === 'projects'} width="80vw">
+        <ProjectsPanel isOpen={activeMenu === 'projects'} />
       </Offcanvas>
 
       {/* ── Work detail card (slides in over the map area) ── */}
