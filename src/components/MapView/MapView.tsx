@@ -1,15 +1,17 @@
 import { useEffect, useRef } from 'react';
-import { MapContainer, TileLayer, Marker, useMap } from 'react-leaflet';
+import { MapContainer, TileLayer, useMap } from 'react-leaflet';
+import type { LatLngBoundsExpression, LatLngExpression } from 'leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import styles from './MapView.module.scss';
+import type { Work } from '../../types';
 
 // ─── Fix Leaflet's default marker icon broken in Vite ─────────────────────────
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon   from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
-delete L.Icon.Default.prototype._getIconUrl;
+delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
 L.Icon.Default.mergeOptions({
   iconUrl:       markerIcon,
   iconRetinaUrl: markerIcon2x,
@@ -17,39 +19,40 @@ L.Icon.Default.mergeOptions({
 });
 
 // ─── Coords ───────────────────────────────────────────────────────────────────
-const MUMBAI_CENTER = [19.076, 72.8777];
-const MY_LOCATION   = [19.1136, 72.8697]; // Andheri West
+const MUMBAI_CENTER: LatLngExpression = [19.076, 72.8777];
 
 // ─── Soft bounds so map stays around Mumbai ───────────────────────────────────
-const MUMBAI_BOUNDS = [
+const MUMBAI_BOUNDS: LatLngBoundsExpression = [
   [18.85, 72.75],
   [19.35, 73.05],
 ];
 
-// ─── Existing blue location marker (your Andheri West dot) ───────────────────
-const myIcon = L.divIcon({
-  className: '',
-  html: `
-    <div style="
-      width:42px;height:42px;
-      background:#1a73e8;
-      border:3px solid #ffffff;
-      border-radius:50%;
-      box-shadow:0 2px 12px rgba(26,115,232,0.5);
-      display:flex;align-items:center;justify-content:center;
-    ">
-      <div style="
-        width:14px;height:14px;
-        background:#ffffff;border-radius:50%;
-      "></div>
-    </div>
-  `,
-  iconSize:   [42, 42],
-  iconAnchor: [21, 21],
-});
+// Unused for now — uncomment with the <Marker> below (and import Marker).
+// const MY_LOCATION: LatLngExpression = [19.1136, 72.8697]; // Andheri West
+// // ─── Existing blue location marker (your Andheri West dot) ───────────────────
+// const myIcon = L.divIcon({
+//   className: '',
+//   html: `
+//     <div style="
+//       width:42px;height:42px;
+//       background:#1a73e8;
+//       border:3px solid #ffffff;
+//       border-radius:50%;
+//       box-shadow:0 2px 12px rgba(26,115,232,0.5);
+//       display:flex;align-items:center;justify-content:center;
+//     ">
+//       <div style="
+//         width:14px;height:14px;
+//         background:#ffffff;border-radius:50%;
+//       "></div>
+//     </div>
+//   `,
+//   iconSize:   [42, 42],
+//   iconAnchor: [21, 21],
+// });
 
 // ─── Work pin icon (red Google-style drop pin, no black background) ───────────
-const createWorkPinIcon = (index) =>
+const createWorkPinIcon = (index: number) =>
   L.divIcon({
     html: `
       <div class="work-pin-wrapper" style="animation-delay:${index * 90}ms">
@@ -68,9 +71,23 @@ const createWorkPinIcon = (index) =>
   });
 
 // ─── WorkMarkers — child so it has access to Leaflet map instance via useMap ──
-const WorkMarkers = ({ data, showPins, onHover, onHoverOut, onPinClick }) => {
+interface WorkMarkersProps {
+  data: Work[];
+  showPins: boolean;
+  onHover: (work: Work, clientX: number, clientY: number) => void;
+  onHoverOut: () => void;
+  onPinClick: (work: Work) => void;
+}
+
+const WorkMarkers = ({ data, showPins, onHover, onHoverOut, onPinClick }: WorkMarkersProps) => {
   const map        = useMap();
-  const markersRef = useRef([]);
+  const markersRef = useRef<L.Marker[]>([]);
+
+  // Latest handlers without re-creating the pins on every parent render
+  const handlersRef = useRef({ onHover, onHoverOut, onPinClick });
+  useEffect(() => {
+    handlersRef.current = { onHover, onHoverOut, onPinClick };
+  });
 
   useEffect(() => {
     // Clean up previous pins
@@ -82,17 +99,17 @@ const WorkMarkers = ({ data, showPins, onHover, onHoverOut, onPinClick }) => {
     data.forEach((work, index) => {
       const marker = L.marker(work.coords, { icon: createWorkPinIcon(index) });
 
-      marker.on('mouseover', (e) => {
+      marker.on('mouseover', (e: L.LeafletMouseEvent) => {
         const { clientX, clientY } = e.originalEvent;
-        onHover(work, clientX, clientY);
+        handlersRef.current.onHover(work, clientX, clientY);
       });
 
       marker.on('mouseout', () => {
-        onHoverOut();
+        handlersRef.current.onHoverOut();
       });
 
       marker.on('click', () => {
-        onPinClick(work);
+        handlersRef.current.onPinClick(work);
       });
 
       marker.addTo(map);
@@ -109,13 +126,21 @@ const WorkMarkers = ({ data, showPins, onHover, onHoverOut, onPinClick }) => {
 };
 
 // ─── MapView ──────────────────────────────────────────────────────────────────
+interface MapViewProps {
+  showWorkPins?: boolean;
+  workData?: Work[];
+  onPinHover?: WorkMarkersProps['onHover'];
+  onPinHoverOut?: WorkMarkersProps['onHoverOut'];
+  onPinClick?: WorkMarkersProps['onPinClick'];
+}
+
 const MapView = ({
   showWorkPins = false,
   workData     = [],
   onPinHover,
   onPinHoverOut,
   onPinClick,
-}) => {
+}: MapViewProps) => {
   return (
     <div className={styles.mapWrapper}>
       <MapContainer

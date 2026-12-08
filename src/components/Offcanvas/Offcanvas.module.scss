@@ -4,7 +4,7 @@
     left: 0;
     width: 433px;
     height: 100vh;
-    background: #ffffff;
+    background: var(--surface);
     z-index: 90;
     overflow-y: auto;
     overflow-x: hidden;
@@ -26,5 +26,10 @@
 
     &.open {
         transform: translateX(0);
+    }
+
+    // Full width on small screens (beats the inline width prop)
+    @media (max-width: 700px) {
+        width: 100vw !important;
     }
 }

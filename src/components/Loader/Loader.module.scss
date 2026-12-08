@@ -7,7 +7,13 @@
   height: 100vh;
   overflow: hidden;
   z-index: 9999;
-  background: #ffffff;
+  background: var(--surface);
+  transition: opacity 0.6s ease;
+
+  &.fadeOut {
+    opacity: 0;
+    pointer-events: none;
+  }
 }
 
 // ─── Map: always visible, blocks sit on top ──────────────────
@@ -21,6 +27,7 @@
   z-index: 0;
   user-select: none;
   pointer-events: none;
+  filter: var(--map-filter);
 }
 
 // ─── Canvas: white blocks that dissolve away ─────────────────
@@ -47,7 +54,7 @@
 .searchBar {
   height: 58px;
   width: 600px;
-  background: #ffffff;
+  background: var(--surface);
   border-radius: 9999px;
   box-shadow:
     0 4px 24px rgba(0, 0, 0, 0.12),

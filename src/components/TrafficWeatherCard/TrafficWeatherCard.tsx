@@ -18,7 +18,7 @@ const fetchWeather = async () => {
 };
 
 // ─── Simulate traffic based on time of day ────────────────────
-const getTrafficLevel = () => {
+const getTrafficLevel = (): TrafficLevel => {
   const hour = new Date().getHours();
   // Morning rush: 8–11, Evening rush: 17–21
   if ((hour >= 8 && hour <= 11) || (hour >= 17 && hour <= 21)) return 'high';
@@ -26,7 +26,9 @@ const getTrafficLevel = () => {
   return 'low';
 };
 
-const TRAFFIC_CONFIG = {
+type TrafficLevel = 'high' | 'moderate' | 'low';
+
+const TRAFFIC_CONFIG: Record<TrafficLevel, { bg: string; label: string; sub: string }> = {
   high: {
     bg     : '#E53935',
     label  : 'Heavy traffic in this area',
@@ -62,8 +64,8 @@ const SunIcon = () => (
 
 // ─────────────────────────────────────────────────────────────
 
-const TrafficWeatherCard = ({ visible }) => {
-  const [temp,    setTemp]    = useState(null);
+const TrafficWeatherCard = ({ visible }: { visible: boolean }) => {
+  const [temp,    setTemp]    = useState<number | null>(null);
   const [traffic, setTraffic] = useState(getTrafficLevel());
 
   useEffect(() => {
@@ -80,7 +82,7 @@ const TrafficWeatherCard = ({ visible }) => {
   const cfg = TRAFFIC_CONFIG[traffic];
 
   return (
-    <div className={`${styles.card} ${visible ? styles.cardVisible : ''}`}>
+    <div className={`${styles.card} ${visible ? styles.cardVisible : ''}`} inert={!visible}>
 
       {/* ── Weather row ── */}
       <div className={styles.weatherRow}>

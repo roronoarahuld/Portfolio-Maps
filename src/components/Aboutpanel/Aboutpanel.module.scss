@@ -28,7 +28,7 @@
 .title {
     font-size: 26px;
     font-weight: 500; // medium
-    color: #1e1e1e;
+    color: var(--text);
     margin: 0 0 6px;
     line-height: 1.2;
 }
@@ -36,7 +36,7 @@
 .subtitle {
     font-size: 16px;
     font-weight: 400; // regular
-    color: #797979;
+    color: var(--text-muted);
     margin: 0;
     line-height: 1.4;
 }
@@ -47,7 +47,7 @@
     gap: 0;
     margin-top: 39px; // gap from subtitle
     padding: 0 30px;
-    border-bottom: 1.5px solid #E0D8CC;
+    border-bottom: 1.5px solid var(--border);
     justify-content: space-around;
 }
 
@@ -55,7 +55,7 @@
     font-family: 'Poppins', sans-serif;
     font-size: 18px;
     font-weight: 400;
-    color: #797979;
+    color: var(--text-muted);
     background: transparent;
     border: none;
     border-bottom: 2.5px solid transparent;
@@ -69,7 +69,7 @@
     }
 
     &:hover:not(.tabActive) {
-        color: #1e1e1e;
+        color: var(--text);
     }
 }
 
@@ -87,7 +87,7 @@
 .overviewText {
     font-size: 16px;
     font-weight: 300; // light
-    color: #1e1e1e;
+    color: var(--text);
     line-height: 1.75;
     margin: 0;
     white-space: pre-line; // preserves \n\n line breaks
@@ -95,7 +95,7 @@
 
 .bold {
     font-weight: 700;
-    color: #1e1e1e;
+    color: var(--text);
 }
 
 .skillsTab {
@@ -113,7 +113,7 @@
 .skillLabel {
   font-size: 15px;
   font-weight: 400;
-  color: #1e1e1e;
+  color: var(--text);
   white-space: nowrap;
   min-width: 180px;
 }
@@ -131,6 +131,11 @@
   object-fit: contain;
   border-radius: 6px;
   mix-blend-mode: multiply; // kills the black backgrounds on white canvas
+
+  // multiply would turn the icons black on the dark surface
+  :global(html.dark) & {
+    mix-blend-mode: normal;
+  }
   transition: transform 0.15s ease;
     img{
         width: 30px;

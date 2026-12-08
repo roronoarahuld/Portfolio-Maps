@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import styles from './AboutPanel.module.scss';
+import styles from './Aboutpanel.module.scss';
 import aboutPhoto from '../../assets/about-photo.jpg';
 import figmaIcon from '../../assets/figma.png';
 import photoshopIcon from '../../assets/photoshop.png';
@@ -32,8 +31,15 @@ const OVERVIEW_TEXT = [
   },
 ];
 
-const AboutPanel = () => {
-  const [activeTab, setActiveTab] = useState('overview');
+export type AboutTab = 'overview' | 'skills';
+
+interface AboutPanelProps {
+  activeTab: AboutTab;
+  onTabChange: (tab: AboutTab) => void;
+}
+
+const AboutPanel = ({ activeTab, onTabChange }: AboutPanelProps) => {
+  const setActiveTab = onTabChange;
 
   return (
     <div className={styles.panel}>

@@ -4,11 +4,13 @@ import MapView            from '../MapView/MapView';
 import DropdownCard       from '../DropdownCard/DropdownCard';
 import TrafficWeatherCard from '../TrafficWeatherCard/TrafficWeatherCard';
 import Offcanvas          from '../Offcanvas/Offcanvas';
-import AboutPanel         from '../Aboutpanel/Aboutpanel';
+import AboutPanel, { type AboutTab } from '../Aboutpanel/Aboutpanel';
+import type { ProfileShortcut } from '../DropdownCard/DropdownCard';
 import WorkPanel          from '../WorkPanel/WorkPanel';
 import WorkDetailCard     from '../WorkDetailCard/WorkDetailCard';
 import ProjectsPanel      from '../ProjectsPanel/ProjectsPanel';
-import { WORK_DATA }      from '../../data/workData.js';
+import { WORK_DATA }      from '../../data/workData';
+import type { Work }      from '../../types';
 
 import searchIconSrc  from '../../assets/search.svg';
 import bookOpenSrc    from '../../assets/book-open.svg';
@@ -28,14 +30,21 @@ const PersonIcon = () => (
 
 const CloseIcon = () => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
-    stroke="#1a1a1a" strokeWidth="2.5"
+    stroke="currentColor" strokeWidth="2.5"
     strokeLinecap="round" strokeLinejoin="round">
     <line x1="18" y1="6"  x2="6"  y2="18"/>
     <line x1="6"  y1="6"  x2="18" y2="18"/>
   </svg>
 );
 
-const menuItems = [
+type MenuKey = 'about' | 'work' | 'projects';
+
+const menuItems: {
+  key: MenuKey;
+  label: string;
+  Icon: (() => React.JSX.Element) | null;
+  imgSrc: string | null;
+}[] = [
   { key: 'about',    label: 'About',    Icon: PersonIcon, imgSrc: null          },
   { key: 'work',     label: 'Work',     Icon: null,       imgSrc: codesandboxSrc },
   { key: 'projects', label: 'Projects', Icon: null,       imgSrc: bookOpenSrc   },
@@ -62,26 +71,27 @@ const LandingPage = () => {
   const [panelOpen,    setPanelOpen]    = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);
   const [showTraffic,  setShowTraffic]  = useState(false);
-  const [activeMenu,   setActiveMenu]   = useState(null); // 'about' | 'work' | etc.
+  const [activeMenu,   setActiveMenu]   = useState<MenuKey | null>(null);
+  const [aboutTab,     setAboutTab]     = useState<AboutTab>('overview');
 
   // ── Work-specific states ──────────────────────────────────────────────────
-  const [selectedWork, setSelectedWork] = useState(null); // drives the detail card
-  const [pinTooltip,   setPinTooltip]   = useState(null); // { work, x, y }
+  const [selectedWork, setSelectedWork] = useState<Work | null>(null); // drives the detail card
+  const [pinTooltip,   setPinTooltip]   = useState<{ work: Work; x: number; y: number } | null>(null);
 
-  const typeTimerRef    = useRef(null);
-  const pinTooltipTimer = useRef(null);
+  const typeTimerRef    = useRef<number | null>(null);
+  const pinTooltipTimer = useRef<number | null>(null);
 
   // ─── Typewriter helper ────────────────────────────────────────────────────
-  const typeText = (target, onDone) => {
+  const typeText = (target: string, onDone?: () => void) => {
     if (typeTimerRef.current) clearInterval(typeTimerRef.current);
     setDisplayText('');
     setShowCursor(true);
     let i = 0;
-    typeTimerRef.current = setInterval(() => {
+    typeTimerRef.current = window.setInterval(() => {
       i++;
       setDisplayText(target.slice(0, i));
       if (i === target.length) {
-        clearInterval(typeTimerRef.current);
+        if (typeTimerRef.current) clearInterval(typeTimerRef.current);
         if (onDone) onDone();
       }
     }, TYPE_SPEED);
@@ -112,6 +122,7 @@ const LandingPage = () => {
       clearTimeout(t3);
       if (typeTimerRef.current) clearInterval(typeTimerRef.current);
     };
+    // Boot sequence runs once on mount.
   }, []);
 
   // ─── Reset work state whenever Work menu closes ───────────────────────────
@@ -136,11 +147,17 @@ const LandingPage = () => {
   };
 
   // ─── Menu item clicked ────────────────────────────────────────────────────
-  const handleMenuClick = (key, label) => {
+  const handleMenuClick = (key: MenuKey, label: string) => {
     if (activeMenu === key) {
       handleClose();
       return;
     }
+    openSection(key, label);
+  };
+
+  // Opens a section (no toggle) — shared by the nav chips and profile card
+  const openSection = (key: MenuKey, label: string) => {
+    if (key === 'about' && activeMenu !== 'about') setAboutTab('overview');
     closeDropdownPanel();
     setActiveMenu(key);
     setShowSearch(false);
@@ -150,6 +167,18 @@ const LandingPage = () => {
       setShowSearch(true);
       setShowClose(true);
     });
+  };
+
+  // ─── Profile card rows → sections ────────────────────────────────────────
+  const handleProfileShortcut = (action: ProfileShortcut) => {
+    if (action === 'current-work') {
+      openSection('work', 'Work');
+      // Same batch as activeMenu = 'work', so the reset effect keeps it
+      setSelectedWork(WORK_DATA.find((w) => w.id === 'hgc') ?? null);
+      return;
+    }
+    openSection('about', 'About');
+    setAboutTab(action === 'skills' ? 'skills' : 'overview');
   };
 
   // ─── Close / X button ────────────────────────────────────────────────────
@@ -178,7 +207,7 @@ const LandingPage = () => {
   };
 
   // ─── Work: list card selection ────────────────────────────────────────────
-  const handleWorkSelect = (work) => {
+  const handleWorkSelect = (work: Work) => {
     setSelectedWork(work);
     setPinTooltip(null);
   };
@@ -188,14 +217,14 @@ const LandingPage = () => {
   };
 
   // ─── Work: map pin hover ──────────────────────────────────────────────────
-  const handlePinHover = (work, clientX, clientY) => {
+  const handlePinHover = (work: Work, clientX: number, clientY: number) => {
     if (pinTooltipTimer.current) clearTimeout(pinTooltipTimer.current);
     setPinTooltip({ work, x: clientX, y: clientY });
   };
 
   const handlePinHoverOut = () => {
     // Small grace period so user can move mouse onto the tooltip card
-    pinTooltipTimer.current = setTimeout(() => setPinTooltip(null), 280);
+    pinTooltipTimer.current = window.setTimeout(() => setPinTooltip(null), 280);
   };
 
   const handleTooltipMouseEnter = () => {
@@ -206,13 +235,13 @@ const LandingPage = () => {
     setPinTooltip(null);
   };
 
-  const handlePinClick = (work) => {
+  const handlePinClick = (work: Work) => {
     setPinTooltip(null);
     setSelectedWork(work);
   };
 
   // ─── Tooltip position — clamps inside viewport ────────────────────────────
-  const getTooltipStyle = ({ x, y }) => {
+  const getTooltipStyle = ({ x, y }: { x: number; y: number }) => {
     const tooltipW = 400;
     const tooltipH = 260;   // approximate
     const offsetX  = 18;
@@ -227,6 +256,12 @@ const LandingPage = () => {
 
     return { left, top };
   };
+
+  // Profile and weather cards never show while a section is open. Deriving
+  // this (instead of trusting the open/close calls) also covers the delayed
+  // openDropdownPanel() timers that can fire after a menu was clicked.
+  const sectionOpen   = activeMenu !== null;
+  const dropdownShown = panelOpen && !sectionOpen;
 
   // ─────────────────────────────────────────────────────────────────────────
   return (
@@ -243,7 +278,7 @@ const LandingPage = () => {
 
       {/* ── Offcanvas: About ── */}
       <Offcanvas isOpen={activeMenu === 'about'}>
-        <AboutPanel />
+        <AboutPanel activeTab={aboutTab} onTabChange={setAboutTab} />
       </Offcanvas>
 
       {/* ── Offcanvas: Work ── */}
@@ -294,6 +329,13 @@ const LandingPage = () => {
       <div
         className={`${styles.avatar} ${showAvatar ? styles.avatarVisible : ''}`}
         onClick={handleAvatarClick}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            handleAvatarClick();
+          }
+        }}
+        tabIndex={0}
         role="button"
         aria-label="Toggle profile"
       >
@@ -308,7 +350,7 @@ const LandingPage = () => {
       <div className={[
         styles.searchBar,
         settled   ? styles.searchBarSettled  : '',
-        panelOpen ? styles.searchBarDropdown : '',
+        dropdownShown ? styles.searchBarDropdown : '',
       ].join(' ')}>
         <span className={styles.nameText}>
           {displayText}
@@ -336,8 +378,11 @@ const LandingPage = () => {
       </div>
 
       {/* ── Dropdown + Traffic (hidden when section is open) ── */}
-      <DropdownCard       visible={showDropdown} />
-      <TrafficWeatherCard visible={showTraffic}  />
+      <DropdownCard
+        visible={showDropdown && !sectionOpen}
+        onSelect={handleProfileShortcut}
+      />
+      <TrafficWeatherCard visible={showTraffic  && !sectionOpen} />
 
       {/* ── Nav menu ── */}
       <nav className={`${styles.navMenu} ${showMenu ? styles.navMenuVisible : ''}`}>
@@ -353,7 +398,7 @@ const LandingPage = () => {
             <span className={styles.menuIcon}>
               {Icon
                 ? <Icon />
-                : <img src={imgSrc} alt="" width={24} height={24} />
+                : <img src={imgSrc ?? undefined} alt="" width={24} height={24} />
               }
             </span>
             <span className={styles.menuLabel}>{label}</span>

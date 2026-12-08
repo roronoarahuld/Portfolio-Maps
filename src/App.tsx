@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Loader from './components/Loader/Loader';
 import LandingPage from './components/LandingPage/LandingPage';
+import ThemeSwitch from './components/ThemeSwitch/ThemeSwitch';
 
 const App = () => {
   const [loaderDone,    setLoaderDone]    = useState(false);
@@ -26,6 +27,7 @@ const App = () => {
     <>
       {!loaderRemoved && <Loader fadeOut={loaderDone} />}
       {showLanding    && <LandingPage />}
+      {showLanding    && <ThemeSwitch />}
     </>
   );
 };

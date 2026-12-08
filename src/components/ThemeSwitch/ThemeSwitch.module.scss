@@ -1,0 +1,108 @@
+// Layer order: detail page 1000 < theme switch 1010 < theme flash 1020
+$z-switch: 1010;
+$z-flash: 1020;
+
+$w: 68px;
+$h: 36px;
+$pad: 4px;
+$knob: $h - $pad * 2;
+
+.switch {
+  position: fixed;
+  top: 28px; // centred on the 52px top bar row
+  right: 20px;
+  z-index: $z-switch;
+  width: $w;
+  height: $h;
+  padding: 0 $pad;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &[aria-disabled='true'] {
+    cursor: progress;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+// Knob sits behind the active icon
+.knob {
+  position: absolute;
+  top: $pad - 1px;
+  left: $pad - 1px;
+  width: $knob;
+  height: $knob;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  transition: transform 0.35s cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  .isDark & {
+    transform: translateX($w - $knob - $pad * 2);
+  }
+}
+
+.icon {
+  position: relative; // above the knob
+  width: $knob;
+  color: var(--text-muted);
+  transition: color 0.3s ease;
+}
+
+.iconActive {
+  color: var(--text);
+}
+
+// ── Centre flash ──────────────────────────────────────────────
+.flash {
+  position: fixed;
+  inset: 0;
+  z-index: $z-flash;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+
+  svg {
+    animation: flash 0.7s ease-out both;
+  }
+}
+
+.flashMoon {
+  color: #000000;
+  fill: #000000;
+}
+
+.flashSun {
+  color: #ffffff;
+  fill: #ffffff;
+  filter: drop-shadow(0 0 18px rgba(0, 0, 0, 0.25));
+}
+
+@keyframes flash {
+  0%   { opacity: 0;    transform: scale(0.4); }
+  40%  { opacity: 0.75; transform: scale(1); }
+  100% { opacity: 0;    transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knob,
+  .icon {
+    transition: none;
+  }
+
+  .flash {
+    display: none;
+  }
+}
+

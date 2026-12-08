@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
+import type { Work } from '../../types';
 import styles from './WorkDetailCard.module.scss';
 
 import locationIcon from '../../assets/location.png';
@@ -14,13 +15,22 @@ const CloseIcon = () => (
     </svg>
 );
 
-const WorkDetailCard = ({ work, visible, onClose }) => {
-    const [activeTab, setActiveTab] = useState('overview');
+interface WorkDetailCardProps {
+    work: Work | null;
+    visible: boolean;
+    onClose: () => void;
+}
 
-    // Reset tab when the selected work changes
-    useEffect(() => {
+const WorkDetailCard = ({ work, visible, onClose }: WorkDetailCardProps) => {
+    const [activeTab, setActiveTab] = useState('overview');
+    const [shownId, setShownId] = useState(work?.id);
+
+    // Reset tab when the selected work changes (adjusting state during
+    // render, instead of an effect, avoids a second render pass)
+    if (work?.id !== shownId) {
+        setShownId(work?.id);
         setActiveTab('overview');
-    }, [work?.id]);
+    }
 
     return (
         // Overlay is always in the DOM so CSS transitions work cleanly

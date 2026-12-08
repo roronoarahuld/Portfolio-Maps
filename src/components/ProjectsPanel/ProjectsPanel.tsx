@@ -1,37 +1,36 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import styles from './ProjectsPanel.module.scss';
 import ProjectDetail from './ProjectDetail';
-import { PROJECTS_DATA } from '../../data/projectsData.js';
+import DetailErrorBoundary from './DetailErrorBoundary';
+import { PROJECTS_DATA } from '../../data/projectsData';
+import type { Project } from '../../types';
 
-const ProjectsPanel = ({ isOpen }) => {
-  const [activeProject, setActiveProject] = useState(null);
-  const trackRef = useRef(null);
+interface ProjectsPanelProps {
+  isOpen: boolean;
+}
 
-  // Offcanvas never unmounts its children — it just slides them off-screen.
-  // Without this, closing the panel mid-detail-view and reopening it would
-  // leave you stuck on ProjectDetail instead of back at the slider.
-  useEffect(() => {
-    if (!isOpen) {
-      setActiveProject(null);
-    }
-  }, [isOpen]);
+const ProjectsPanel = ({ isOpen }: ProjectsPanelProps) => {
+  const [activeProject, setActiveProject] = useState<Project | null>(null);
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  const cardRefs = useRef(new Map<string, HTMLButtonElement>());
 
-  const scrollByCard = (direction) => {
-    const track = trackRef.current;
-    if (!track) return;
-    const firstCard = track.firstElementChild;
-    const step = firstCard ? firstCard.getBoundingClientRect().width + 20 : 300;
-    track.scrollBy({ left: direction * step, behavior: 'smooth' });
-  };
-
-  if (activeProject) {
-    return (
-      <ProjectDetail
-        project={activeProject}
-        onBack={() => setActiveProject(null)}
-      />
-    );
+  // Offcanvas keeps its children mounted, so drop the open detail when the
+  // panel closes. Adjusting state during render avoids an extra effect pass.
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (!isOpen) setActiveProject(null);
   }
+
+  const handleBack = useCallback(() => {
+    setActiveProject((current) => {
+      if (current) {
+        // Return focus to the card that opened the detail.
+        const card = cardRefs.current.get(current.id);
+        requestAnimationFrame(() => card?.focus());
+      }
+      return null;
+    });
+  }, []);
 
   return (
     <div className={styles.projectsPanel}>
@@ -40,37 +39,43 @@ const ProjectsPanel = ({ isOpen }) => {
         <span className={styles.titleHindi}>प्रोजेक्ट्स</span>
       </div>
 
-      <div className={styles.sliderRow}>
-        <button
-          className={styles.navBtn}
-          onClick={() => scrollByCard(-1)}
-          aria-label="Scroll left"
-        >
-          ‹
-        </button>
-
-        <div className={styles.sliderTrack} ref={trackRef}>
-          {PROJECTS_DATA.map((project) => (
-            <button
-              key={project.id}
-              className={styles.card}
-              onClick={() => setActiveProject(project)}
-            >
-              <img src={project.image} alt="" className={styles.cardImage} />
-              <div className={styles.cardOverlay} />
+      <div className={styles.grid}>
+        {PROJECTS_DATA.map((project) => (
+          <button
+            key={project.id}
+            type="button"
+            ref={(el) => {
+              if (el) cardRefs.current.set(project.id, el);
+              else cardRefs.current.delete(project.id);
+            }}
+            className={styles.card}
+            onClick={() => setActiveProject(project)}
+          >
+            <div className={styles.cardMedia}>
+              {project.device === 'phone' ? (
+                <img src={project.cover} alt="" className={styles.cardPhoneImg} loading="lazy" />
+              ) : (
+                // Wide site screenshot: the page in a small browser frame
+                <div className={styles.cardFrame}>
+                  <span className={styles.cardFrameBar} aria-hidden="true" />
+                  <img src={project.cover} alt="" loading="lazy" />
+                </div>
+              )}
+            </div>
+            <div className={styles.cardText}>
               <h3 className={styles.cardTitle}>{project.title}</h3>
-            </button>
-          ))}
-        </div>
-
-        <button
-          className={styles.navBtn}
-          onClick={() => scrollByCard(1)}
-          aria-label="Scroll right"
-        >
-          ›
-        </button>
+              <p className={styles.cardCompany}>{project.company}</p>
+            </div>
+          </button>
+        ))}
       </div>
+
+      {isOpen && activeProject && (
+        // keyed per project, so one failing project doesn't block the others
+        <DetailErrorBoundary key={activeProject.id} onBack={handleBack}>
+          <ProjectDetail project={activeProject} onBack={handleBack} />
+        </DetailErrorBoundary>
+      )}
     </div>
   );
 };

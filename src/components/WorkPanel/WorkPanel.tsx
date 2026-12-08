@@ -1,7 +1,13 @@
 import styles from './WorkPanel.module.scss';
 import { WORK_DATA } from '../../data/workData';
+import type { Work } from '../../types';
 
-const WorkPanel = ({ selectedWork, onSelectWork }) => {
+interface WorkPanelProps {
+  selectedWork: Work | null;
+  onSelectWork: (work: Work) => void;
+}
+
+const WorkPanel = ({ selectedWork, onSelectWork }: WorkPanelProps) => {
   return (
     <div className={styles.panel}>
 

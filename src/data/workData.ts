@@ -1,7 +1,9 @@
 // ─── Work History Data ──────────────────────────────────────────────────────
 // Add or edit entries here. All components read from this single source.
 
-export const WORK_DATA = [
+import type { Work } from '../types';
+
+export const WORK_DATA: Work[] = [
   {
     id: 'hgc',
     company: 'Homeville Group Consulting',

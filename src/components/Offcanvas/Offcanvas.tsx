@@ -11,6 +11,7 @@ const Offcanvas = ({ isOpen, width, children }: OffcanvasProps) => {
     <div
       className={`${styles.offcanvas} ${isOpen ? styles.open : ''}`}
       style={width ? { width } : undefined}
+      inert={!isOpen}
     >
       {children}
     </div>

@@ -12,7 +12,7 @@ $dropdown-h : 256px;
   top          : calc(#{$top} + #{$avatar-sz} + 6px + #{$dropdown-h});
   left         : $input-left;
   width        : calc(300px + 12px);
-  background   : #ffffff;
+  background   : var(--surface);
   border-radius: 16px;
   box-shadow   : 0 4px 24px rgba(0, 0, 0, 0.10),
                  0 1px 6px  rgba(0, 0, 0, 0.06);
@@ -43,7 +43,7 @@ $dropdown-h : 256px;
 .city {
   font-size  : 18px;
   font-weight: 400;
-  color      : #1e1e1e;
+  color      : var(--text);
 }
 
 .weatherRight {
@@ -55,7 +55,7 @@ $dropdown-h : 256px;
 .temp {
   font-size  : 18px;
   font-weight: 400;
-  color      : #a6a6a6;
+  color      : var(--text-muted);
 }
 
 .sunCircle {
@@ -93,12 +93,12 @@ $dropdown-h : 256px;
 .trafficLabel {
   font-size  : 16px;
   font-weight: 400;
-  color      : #1e1e1e;
+  color      : var(--text);
   line-height: 1.3;
 }
 
 .trafficSub {
   font-size  : 12px;
   font-weight: 400;
-  color      : #797979;
+  color      : var(--text-muted);
 }

@@ -1,130 +1,512 @@
-.projectDetail {
-  height: 100%;
+// Layer order (see theme.scss): map < panel < top bar < detail < theme switch < flash
+$z-detail: 1000;
+$pad-x: clamp(20px, 6vw, 96px);
+
+// ═══════════════════════════════════════════════════════════════
+// LAYER — full screen, above the avatar, search bar and chips
+// ═══════════════════════════════════════════════════════════════
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: $z-detail;
   overflow-y: auto;
-  box-sizing: border-box;
-  animation: detailReveal 0.35s ease forwards;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--text);
+  font-family: 'Poppins', sans-serif;
+  // opacity only: a transform here would break the fixed Back button
+  animation: layerFade 0.5s ease both;
 
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  // focused on open so keyboard scrolling works; no ring around the page
+  &:focus { outline: none; }
 }
 
-@keyframes detailReveal {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+@keyframes layerFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
+// ── Back button: fixed top left ───────────────────────────────
 .backBtn {
-  display: flex;
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  z-index: 2;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: none;
-  border: none;
+  height: 44px;
+  padding: 0 18px 0 14px;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font: 500 15px 'Poppins', sans-serif;
   cursor: pointer;
-  font-family: 'Poppins', sans-serif;
-  font-size: 15px;
-  color: #1e1e1e;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 
-  span {
-    margin-top: 1px;
+  &:hover { background: var(--surface-2); }
+
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
+// ═══════════════════════════════════════════════════════════════
+// 1. HERO
+// ═══════════════════════════════════════════════════════════════
 .hero {
-  width: 100%;
-  height: 300px;
-  margin-top: 20px;
-  overflow: hidden;
-}
-
-.heroImage {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.body {
-  padding: 32px 40px 60px;
+  padding: 120px $pad-x 72px;
+  // wide enough for a ~1270px screenshot at 1440px, like the old site
+  max-width: 1440px;
+  margin: 0 auto;
   box-sizing: border-box;
-  max-width: 720px;
 }
 
-.metaRow {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 12px;
+.heroText {
+  max-width: 820px;
 }
 
-.typeBadge {
-  font-family: 'Poppins', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: #2C80CF;
-  background: rgba(44, 128, 207, 0.1);
-  padding: 4px 12px;
-  border-radius: 20px;
-}
-
-.year {
-  font-family: 'Poppins', sans-serif;
+.eyebrow {
+  margin: 0 0 12px;
   font-size: 14px;
-  color: #797979;
-}
-
-.title {
-  font-family: 'Poppins', sans-serif;
   font-weight: 500;
-  font-size: 32px;
-  color: #1e1e1e;
-  margin: 0 0 16px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-.tags {
+.headline {
+  margin: 0 0 18px;
+  font-size: clamp(34px, 6vw, 68px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.eyebrow a {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover { text-decoration: underline; }
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+.company {
+  color: var(--text-muted);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+// ── Live link button, directly under the tags ─────────────────
+.liveBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 22px;
+  height: 46px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  background: var(--accent);
+  color: #ffffff;
+  font: 500 15px 'Poppins', sans-serif;
+  text-decoration: none;
+  transition: filter 0.2s ease;
+
+  &:hover { filter: brightness(1.08); }
+
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.mark {
+  background: linear-gradient(transparent 58%, var(--mark) 58%);
+  color: inherit;
+  padding: 0 0.08em;
+}
+
+.summary {
+  margin: 0 0 22px;
+  max-width: 60ch;
+  font-size: 18px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+.tech {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    font-size: 13px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
 }
 
-.tag {
-  font-family: 'Poppins', sans-serif;
+.heroDevice {
+  margin-top: 48px;
+}
+
+// Rise-in: 60px, 1s; text +0.3s, device +0.55s
+.rise {
+  animation: rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.riseText   { animation-delay: 0.3s; }
+.riseDevice { animation-delay: 0.55s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(60px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DEVICE MOCKUP
+// ═══════════════════════════════════════════════════════════════
+.device {
+  width: 100%;
+  border-radius: 14px;
+  background: var(--device);
+  padding: 0 8px 8px;
+  box-sizing: border-box;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.22), 0 8px 20px rgba(0, 0, 0, 0.12);
+}
+
+.deviceBar {
+  display: flex;
+  gap: 6px;
+  padding: 11px 6px;
+
+  span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.28);
+  }
+}
+
+.deviceScreen {
+  position: relative;
+  // fixed shape so the feature screens can crossfade; shots are top-aligned
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-2);
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center; // keep the site header in view
+    display: block;
+  }
+}
+
+// Hero: the screen takes the screenshot's own shape, nothing is cropped
+.deviceScreenNatural {
+  aspect-ratio: auto;
+
+  img {
+    position: static;
+    height: auto;
+  }
+}
+
+// ── Phones (Play Store screens already include the frame) ─────
+.heroPhones {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: clamp(12px, 3vw, 40px);
+
+  // Originals are ~1024-1400px tall, so they stay sharp at this size.
+  // Old site reference: 4 phones at 300x615.
+  img {
+    height: 600px;
+    width: auto;
+    min-width: 0;
+    display: block;
+    filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.18));
+  }
+
+  // inner phones slightly raised
+  img:nth-child(2),
+  img:nth-child(3) { transform: translateY(-24px); }
+}
+
+.phone {
+  position: relative;
+  // Originals are ~1024-1400px tall, so this stays sharp.
+  height: min(600px, 72vh);
+  aspect-ratio: 650 / 1388;
+  margin: 0 auto;
+  filter: drop-shadow(0 24px 40px rgba(0, 0, 0, 0.18));
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STORY — the full write-up
+// ═══════════════════════════════════════════════════════════════
+.story {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 48px $pad-x 24px;
+  box-sizing: content-box;
+}
+
+.storyLabel {
+  margin: 0 0 18px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.storyText {
+  margin: 0 0 18px;
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--text);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 2. FEATURES — device pinned left, points scroll right
+// ═══════════════════════════════════════════════════════════════
+.features {
+  display: grid;
+  // Screenshot column gets most of the width: the site screenshots are
+  // 1568px wide, so they stay sharp at this size.
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+  gap: 56px;
+  padding: 40px $pad-x;
+  max-width: 1440px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.pinned {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+}
+
+.screen {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.screenActive {
+  opacity: 1;
+}
+
+.points {
+  // enough room for the first point to reach the middle of the screen;
+  // less after the last one, so the end buttons follow without a gap
+  padding: 30vh 0 12vh;
+}
+
+.point {
+  min-height: 70vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0.35;
+  transition: opacity 0.4s ease;
+}
+
+.pointActive {
+  opacity: 1;
+}
+
+.pointLabel {
+  margin: 0 0 8px;
   font-size: 13px;
-  color: #1e1e1e;
-  background: #F5F5F5;
-  border: 1px solid #E0D8CC;
-  padding: 5px 12px;
-  border-radius: 20px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 
-.fullDesc {
-  font-family: 'Poppins', sans-serif;
-  font-size: 16px;
-  line-height: 1.6;
-  color: #1e1e1e;
-  margin: 0 0 24px;
+.pointHeading {
+  margin: 0 0 14px;
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.2;
 }
 
+.pointText {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--text-muted);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// 3. END
+// ═══════════════════════════════════════════════════════════════
+.end {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 32px $pad-x 96px;
+}
+
+.endBtn,
 .linkBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  color: #ffffff;
-  background: #2C80CF;
-  padding: 10px 20px;
-  border-radius: 24px;
+  gap: 8px;
+  height: 50px;
+  padding: 0 28px;
+  border-radius: 9999px;
+  font: 500 16px 'Poppins', sans-serif;
   text-decoration: none;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+.endBtn {
+  border: none;
+  background: var(--text);
+  color: var(--surface);
+}
+
+.linkBtn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MOBILE — one column, pinned device takes 40% of the height
+// ═══════════════════════════════════════════════════════════════
+@media (max-width: 700px) {
+  .hero {
+    padding-top: 96px;
+  }
+
+  .features {
+    grid-template-columns: 1fr;
+    gap: 0;
+    padding: 0 16px;
+  }
+
+  .pinned {
+    height: 40vh;
+    z-index: 1;
+    background: var(--surface);
+    padding: 72px 0 12px; // clears the fixed Back button
+    box-sizing: border-box;
+
+    .device {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .deviceScreen {
+      flex: 1;
+      aspect-ratio: auto;
+    }
+
+    .phone {
+      height: 100%;
+    }
+  }
+
+  .heroPhones img {
+    height: 300px;
+  }
+
+  // only two phones fit side by side under 700px
+  .heroPhones img:nth-child(n + 3) {
+    display: none;
+  }
+
+  .points {
+    padding: 8vh 0 20vh;
+  }
+
+  .point {
+    min-height: 55vh;
+  }
+
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REDUCED MOTION — no fade, rise or zoom; everything visible
+// ═══════════════════════════════════════════════════════════════
+@media (prefers-reduced-motion: reduce) {
+  .layer,
+  .rise {
+    animation: none;
+  }
+
+  .screen,
+  .point {
+    transition: none;
+  }
+
+}
+
+// ── Error fallback (DetailErrorBoundary) ──────────────────────
+.errorBox {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.errorTitle {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.errorText {
+  margin: 0 0 8px;
+  color: var(--text-muted);
 }
